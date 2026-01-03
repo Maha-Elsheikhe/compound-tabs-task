@@ -1,65 +1,165 @@
+"use client";
+
 import Image from "next/image";
+import Tab from "./components/Tabs";
+import { AiFillApple } from "react-icons/ai";
+import React, { useState } from "react";
+import Button from "./components/Button";
+import classNames from "classnames";
+
+type TabItem = {
+  key: string;
+  label: string | React.ReactNode;
+  disabled?: boolean;
+  closable?: boolean;
+  children: React.ReactNode;
+};
 
 export default function Home() {
+  const items: TabItem[] = [
+    {
+      key: "1",
+      label: (
+        <span className="flex justify-center items-center gap-2">
+          <AiFillApple className="text-2xl" />
+          Tab
+        </span>
+      ),
+      disabled: false,
+      closable: false,
+      children: `Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nulla, nam accusamus optio magni, accusantium modi dolor fugiat incidunt quis sint, error deleniti consectetur hic cupiditate voluptates assumenda inventore voluptatem aliquam.`,
+    },
+    ...new Array(5).fill(null).map((e, i) => {
+      const number = String(i + 2);
+      return {
+        key: number,
+        label: `Tab ${number}`,
+        disabled: i === 5,
+        closable: true,
+        children: `Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nulla, nam accusamus optio magni, accusantium modi dolor fugiat incidunt quis sint, error deleniti consectetur hic cupiditate voluptates assumenda inventore voluptatem aliquam. ${number}`,
+      };
+    }),
+  ];
+
+  const [size, setSize] = useState<string>("small");
+  const [position, setPosition] = useState<string>("top");
+  const [centered, setCentered] = useState<boolean>(false);
+  const [color, setColor] = useState<string>("");
+  const [activeColor, setActiveColor] = useState<string>("");
+  const [values, setValues] = useState({ position: "top", size: "small" });
+
+  const handleSize = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setSize(e.currentTarget.value);
+    setValues({ ...values, size: e.currentTarget.value });
+  };
+
+  const handlePosition = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setPosition(e.currentTarget.value);
+    setValues({ ...values, position: e.currentTarget.value });
+  };
+
+  const handleCentred = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setCentered((prev) => !prev);
+  };
+
+  const handleColor = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setColor(e.target.value);
+  };
+
+  const handleActiveColor = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setActiveColor(e.target.value);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className=" p-4">
+      <div className="w-[80%] m-auto">
+        <div className="size flex gap-4 mt-3">
+          <h1 className="text-2xl">Size:</h1>
+          {["small", "medium", "large"].map((size) => (
+            <Button
+              key={size}
+              value={size}
+              onClick={handleSize}
+              size={values.size}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ))}
         </div>
-      </main>
+        <div className="position flex gap-4 mt-3">
+          <h1 className="text-2xl">Position:</h1>
+          {["top", "right", "bottom", "left"].map((position) => (
+            <Button
+              key={position}
+              value={position}
+              onClick={handlePosition}
+              position={values.position}
+            />
+          ))}
+        </div>
+        <div className="centered flex gap-4 mt-3">
+          <h1 className="text-2xl">Centred:</h1>
+          <Button
+            value={centered ? "Enable" : "Disable"}
+            onClick={handleCentred}
+          />
+        </div>
+        <div className="color flex gap-4 mt-3">
+          <h1 className="text-2xl">Color:</h1>
+          <input
+            type="color"
+            className="border-2 border-gray-300 cursor-pointer"
+            onChange={handleColor}
+          />
+        </div>
+        <div className="activeColor flex gap-4 mt-3">
+          <h1 className="text-2xl">Active Color:</h1>
+          <input
+            type="color"
+            className="border-2 border-gray-300 cursor-pointer"
+            onChange={handleActiveColor}
+          />
+        </div>
+      </div>
+
+      <div
+        className={classNames(
+          "w-[80%] m-auto border border-gray-400 rounded mt-6",
+          { "flex flex-col-reverse": position === "bottom" },
+          { "flex flex-row": position === "right" },
+          { "flex flex-row-reverse": position === "left" }
+        )}
+      >
+        <Tab
+          defaultValue={items[0].key}
+          size={size}
+          position={position}
+          color={color}
+          centered={centered}
+        >
+          <Tab.List
+            size={size}
+            position={position}
+            color={color}
+            centered={centered}
+          >
+            {items.map((item) => (
+              <Tab.Trigger
+                key={item.key}
+                value={item.key}
+                color={color}
+                size={size}
+                activeColor={ activeColor }
+              >
+                {item.label}
+              </Tab.Trigger>
+            ))}
+          </Tab.List>
+          {items.map((item) => (
+            <Tab.Content key={item.key} value={item.key}>
+              {item.children}
+            </Tab.Content>
+          ))}
+        </Tab>
+      </div>
     </div>
   );
 }
